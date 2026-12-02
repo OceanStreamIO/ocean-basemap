@@ -29,7 +29,7 @@ spec:
           command: ["bash", "/opt/land-mask/job.sh"]
           env:
             - name: CODE_REV
-              value: __CODE_REV__
+              value: "__CODE_REV__"   # quoted: a short hash can be all digits
             - name: BASEMAP_RENDER_WORKERS
               value: "7"
             - name: BASEMAP_S3_ENDPOINT
