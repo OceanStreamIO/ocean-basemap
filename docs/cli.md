@@ -40,6 +40,7 @@ oceanbase run <step>
 | `seamounts` | `basemap.pipeline.seamounts` | GSFM seamount polygons → PMTiles |
 | `land-tiles` | `basemap.pipeline.land_tiles` | NE + OSM → land base PMTiles |
 | `sea-mask` | `basemap.pipeline.sea_mask` | Complement of OSM land → sea mask PMTiles |
+| `land-mask` | `basemap.pipeline.land_mask` | The coastline as raster land fraction, for data renderers |
 | `lakes` | `basemap.pipeline.lakes` | HydroLAKES outlines + shaded lake beds |
 | `boundaries` | `basemap.pipeline.boundaries` | Country and internal boundary lines |
 | `hypsometric` | `basemap.pipeline.hypsometric` | Copernicus DEM → shaded land relief PMTiles |
@@ -76,7 +77,7 @@ oceanbase run all --with all
 When using `all`, steps execute in this order:
 
 download → hillshade → depth-polygons → contours → ocean-labels → seamounts → land-tiles →
-sea-mask → lakes → rivers → surface-water → coastal-water → water-polygons → places →
+sea-mask → land-mask → lakes → rivers → surface-water → coastal-water → water-polygons → places →
 boundaries → worldcover → hypsometric → bathymetry → globe → xyz → upload
 
 `rivers` downloads the published river network when none has been traced here, and

@@ -106,6 +106,7 @@ nav:
     - "04b — Seamounts": pipeline/seamounts.md
     - "05 — Land Tiles": pipeline/land-tiles.md
     - "05b — Sea Mask": pipeline/sea-mask.md
+    - "05b2 — Land Mask": pipeline/land-mask.md
     - "05c — Lakes": pipeline/lakes.md
     - "05d — Surface Water": pipeline/surface-water.md
     - "05e — Places": pipeline/places.md

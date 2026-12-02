@@ -17,6 +17,7 @@ steps. Each step is idempotent — it skips work if outputs already exist.
 | 04b | [Seamounts](seamounts.md) | GSFM archive | `seamounts.pmtiles` | fiona, ogr2ogr, tippecanoe |
 | 05 | [Land Tiles](land-tiles.md) | Natural Earth, OSM | `land_base.pmtiles` | ogr2ogr, tippecanoe |
 | 05b | [Sea Mask](sea-mask.md) | OSM land polygons | `sea_mask.pmtiles` | shapely, ogr2ogr, tippecanoe |
+| 05b2 | [Land Mask](land-mask.md) | OSM land polygons, Natural Earth | `land_mask.pmtiles`, `land_mask_geo.pmtiles` | shapely, rasterio, pmtiles |
 | 05c | [Lakes](lakes.md) | HydroLAKES, GEBCO | `lakes.pmtiles`, `lake_relief*.pmtiles` | fiona, rasterio, tippecanoe |
 | 05d | Boundaries | Natural Earth | `boundaries.pmtiles` | ogr2ogr, tippecanoe |
 | 02f | [NCEI CUDEM](cudem.md) | NOAA NCEI | `work/cudem/grids/` | httpx, rasterio |
