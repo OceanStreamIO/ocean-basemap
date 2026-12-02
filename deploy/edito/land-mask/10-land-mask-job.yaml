@@ -1,0 +1,67 @@
+# The coastline rasterised for data renderers (pipeline/land_mask.py); see
+# job.sh. Started by run.sh, which ships the code and the script in a ConfigMap.
+# A standard node: a CPU-bound pass over the 1.3 GB OSM land, seven workers, a
+# few GB of scratch for the land, the environment and the staged archives.
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: basemap-land-mask
+  namespace: project-oceanstream
+  labels:
+    app: basemap-land-mask
+spec:
+  backoffLimit: 0
+  activeDeadlineSeconds: 43200     # about three hours expected; twelve is the ceiling
+  ttlSecondsAfterFinished: 86400   # the namespace is shared
+  template:
+    metadata:
+      labels:
+        app: basemap-land-mask
+      annotations:
+        # Hours of work with no checkpoint: a scale-down would throw them away
+        cluster-autoscaler.kubernetes.io/safe-to-evict: "false"
+    spec:
+      restartPolicy: Never
+      enableServiceLinks: false
+      containers:
+        - name: build
+          image: ghcr.io/astral-sh/uv:python3.13-bookworm@sha256:47965cdc9d53a515f68f78241161c901e70051ce428f12e791bd7fe19f6a631a
+          command: ["bash", "/opt/land-mask/job.sh"]
+          env:
+            - name: CODE_REV
+              value: __CODE_REV__
+            - name: BASEMAP_RENDER_WORKERS
+              value: "7"
+            - name: BASEMAP_S3_ENDPOINT
+              value: https://s3.waw3-1.cloudferro.com
+            - name: BASEMAP_S3_BUCKET
+              value: oceanstream-bucket
+            - name: AWS_DEFAULT_REGION
+              value: waw3-1
+            - name: AWS_ACCESS_KEY_ID
+              valueFrom:
+                secretKeyRef: {name: jupyter-python-568282-secrets3, key: AWS_ACCESS_KEY_ID}
+            - name: AWS_SECRET_ACCESS_KEY
+              valueFrom:
+                secretKeyRef: {name: jupyter-python-568282-secrets3, key: AWS_SECRET_ACCESS_KEY}
+          resources:
+            requests:
+              cpu: "6"
+              memory: 12Gi
+              ephemeral-storage: 16Gi
+            limits:
+              cpu: "8"
+              memory: 16Gi
+              ephemeral-storage: 24Gi
+          volumeMounts:
+            - name: script
+              mountPath: /opt/land-mask
+            - name: tmp
+              mountPath: /tmp
+      volumes:
+        - name: script
+          configMap:
+            name: basemap-land-mask
+        - name: tmp
+          emptyDir:
+            sizeLimit: 24Gi
