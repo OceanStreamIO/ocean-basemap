@@ -46,6 +46,7 @@ STEPS: dict[str, str] = {
     "seamounts": "basemap.pipeline.seamounts",
     "land-tiles": "basemap.pipeline.land_tiles",
     "sea-mask": "basemap.pipeline.sea_mask",
+    "land-mask": "basemap.pipeline.land_mask",
     "lakes": "basemap.pipeline.lakes",
     "surface-water": "basemap.pipeline.surface_water",
     "worldcover": "basemap.pipeline.worldcover",
@@ -87,6 +88,10 @@ FULL_ORDER = [
     # After land-tiles: the mask is built from the OSM land polygons that step
     # downloads.
     "sea-mask",
+    # The same coastline rasterised, for renderers outside this map (the globe's
+    # data tiles) to cut the sea they colour at the shore it draws. After
+    # land-tiles, for the same OSM land.
+    "land-mask",
     "lakes",
     # The river lines the flat tree draws, picked from the MERIT network (which
     # the step downloads if it has not been traced here). After land-tiles,
