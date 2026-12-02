@@ -26,7 +26,14 @@ export PATH="/tmp/uv-bin:$PATH" AWS_EC2_METADATA_DISABLED=true
 export BASEMAP_DATA_DIR="$DATA"
 
 echo "=== tools and code $CODE_REV ==="
-uv tool install --quiet awscli
+# A new pod's resolver can take a few seconds to answer: the first run of this
+# Job died here on a DNS error, forty seconds after it was created.
+for attempt in 1 2 3 4 5 6; do
+    uv tool install --quiet awscli && break
+    if [ "$attempt" = 6 ]; then echo "pypi.org is not reachable from this pod" >&2; exit 1; fi
+    echo "  pypi.org not reachable yet (attempt $attempt); waiting 15 s"
+    sleep 15
+done
 mkdir -p /tmp/src "$LAND" "$TILES"
 tar -xzf "/opt/land-mask/ocean-basemap-$CODE_REV.tar.gz" -C /tmp/src
 cd /tmp/src/ocean-basemap
