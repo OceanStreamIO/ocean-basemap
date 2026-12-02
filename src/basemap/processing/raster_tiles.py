@@ -28,7 +28,7 @@ import multiprocessing
 import os
 import sqlite3
 from collections import OrderedDict
-from collections.abc import Iterable, Sequence
+from collections.abc import Iterable, Mapping, Sequence
 from concurrent.futures import FIRST_COMPLETED, ProcessPoolExecutor, wait
 from dataclasses import dataclass, field, replace
 from pathlib import Path
@@ -625,12 +625,14 @@ def burn(
 
 def land_fraction(
     land: Sequence, z: int, x: int, y: int, *,
-    buffer: int = 0, proj: Projection = MERCATOR,
+    buffer: int = 0, proj: Projection = MERCATOR, supersample: int = MASK_SUPERSAMPLE,
 ) -> np.ndarray:
     """Fraction of each pixel that is land, by supersampling.
 
     With *buffer*, the grid extends that many pixels past the tile on every
     side, so a pixel at the tile's edge can be judged by its neighbours too.
+    *supersample* samples a pixel's side takes; the fraction comes in steps of
+    one over its square.
     """
     from rasterio.features import rasterize
     from rasterio.transform import from_bounds
@@ -644,12 +646,12 @@ def land_fraction(
     shapes = [(g, 1) for g in land if g.intersects(area)]
     if not shapes:
         return np.zeros((side, side), dtype=np.float32)
-    size = side * MASK_SUPERSAMPLE
+    k = supersample
+    size = side * k
     fine = rasterize(
         shapes, out_shape=(size, size), transform=from_bounds(*bounds, size, size),
         fill=0, dtype="uint8",
     )
-    k = MASK_SUPERSAMPLE
     return fine.reshape(side, k, side, k).mean(axis=(1, 3), dtype=np.float32)
 
 
@@ -1108,6 +1110,8 @@ def finalize(
     bounds: Bbox | None = None,
     attribution: str = "",
     projection: Projection = MERCATOR,
+    tile_format: str = "webp",
+    metadata: Mapping[str, str] | None = None,
 ) -> Path:
     """Write the staged tiles out as the PMTiles archive *dst*.
 
@@ -1115,6 +1119,9 @@ def finalize(
     for a projection -- the format assumes Web Mercator, as every reader of it
     does -- so it goes in the metadata, where a client that knows to look can
     find it and one that does not will at least not be told Mercator.
+
+    *metadata* adds entries of the archive's own, for a reader that needs more
+    than the grid to make sense of the tiles.
     """
     from pmtiles.convert import mbtiles_to_pmtiles
 
@@ -1134,7 +1141,7 @@ def finalize(
     w, s, e, n = bounds
     with db:
         db.executemany("INSERT OR REPLACE INTO metadata VALUES (?, ?)", [
-            ("name", name), ("format", "webp"), ("type", "baselayer"),
+            ("name", name), ("format", tile_format), ("type", "baselayer"),
             ("minzoom", str(zmin)), ("maxzoom", str(zmax)),
             ("bounds", f"{w},{s},{e},{n}"),
             ("center", f"{(w + e) / 2},{(s + n) / 2},{zmin}"),
@@ -1142,6 +1149,7 @@ def finalize(
             ("crs", projection.crs),
             ("scheme", projection.name),
             ("zoom_offset", str(projection.zoom_offset)),
+            *(metadata or {}).items(),
         ])
     db.close()
 
